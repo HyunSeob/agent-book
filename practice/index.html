@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>연습상점 관리자</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d6149'/%3E%3Cpath d='M8 10h16v10H15l-4 4v-4H8z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#1a2420; --ink-2:#52605a; --line:#d5ddd8; --line-2:#e6ebe8;
+  --page:#f3f6f4; --paper:#fff; --accent:#0d6149; --accent-d:#094a37; --accent-t:#e2f0ea;
+  --new:#a8380c; --new-t:#fdebe3; --draft:#6b4e00; --draft-t:#fbf0cf; --done:#3f5149; --done-t:#e6ebe8;
+  --err:#a11a1a; --notice:#26352f;
+}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;background:var(--page);color:var(--ink);font:400 .9375rem/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+::selection{background:#bfe0d2}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:var(--accent);text-underline-offset:3px}
+h1{font-size:1.375rem;line-height:1.35;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:1.0625rem;line-height:1.4;margin:0}
+p{margin:0}
+button,input,textarea{font:inherit;color:inherit}
+textarea,input{caret-color:var(--accent)}
+
+.notice{background:var(--notice);color:#e8f0ec;font-size:.8125rem}
+.notice div{max-width:1120px;margin:auto;padding:7px 24px;display:flex;justify-content:space-between;gap:16px}
+.notice a{color:#fff;white-space:nowrap}
+.notice :focus-visible{outline-color:#fff}
+
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header>div{max-width:1120px;margin:auto;padding:0 24px;display:flex;align-items:center;gap:28px;min-height:58px}
+.brand{font-weight:700;font-size:1.0625rem;color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
+nav{display:flex;gap:4px;flex:1}
+nav a{padding:7px 12px;border-radius:7px;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+nav a:hover{background:var(--page);color:var(--ink)}
+nav a[aria-current]{background:var(--accent-t);color:var(--accent-d);font-weight:600}
+
+main{max-width:1120px;margin:auto;padding:28px 24px 64px;outline:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sub{color:var(--ink-2);margin-top:4px}
+
+.btn{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background-color .15s,border-color .15s}
+.btn:hover{background:var(--page);border-color:#b5c2bb}
+.btn:active{background:var(--line-2)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.main:hover{background:var(--accent-d)}
+.btn:disabled{color:#64716b;background:var(--line-2);border-color:var(--line-2);cursor:not-allowed}
+.btn.text{border-color:transparent;background:none;color:var(--ink-2);font-weight:400;padding:7px 10px}
+.btn.text:hover{color:var(--ink);background:var(--page)}
+
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 13px;cursor:pointer;font-size:.875rem;font-variant-numeric:tabular-nums}
+.filters button:hover{border-color:#a9b8b0}
+.filters button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th{font-size:.8125rem;font-weight:600;color:var(--ink-2);text-align:left;background:#fafcfb}
+th,td{padding:12px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#f8fbf9}
+td.num,td.date{font-variant-numeric:tabular-nums;color:var(--ink-2);white-space:nowrap}
+td.who{white-space:nowrap}
+td.title a{color:var(--ink);text-decoration:none}
+td.title a:hover{text-decoration:underline}
+tr.is-new td.title a{font-weight:700}
+.empty{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:44px 24px;text-align:center;color:var(--ink-2)}
+.empty strong{display:block;color:var(--ink);font-size:1.0625rem;margin-bottom:4px}
+
+.st{display:inline-block;border-radius:6px;padding:2px 9px;font-size:.8125rem;font-weight:600;white-space:nowrap}
+.st.new{background:var(--new-t);color:var(--new)}
+.st.draft{background:var(--draft-t);color:var(--draft)}
+.st.done{background:var(--done-t);color:var(--done)}
+
+.back{display:inline-block;margin-bottom:14px}
+.detail{background:var(--paper);border:1px solid var(--line);border-radius:12px;max-width:800px}
+.detail section{padding:24px 28px}
+.detail section+section{border-top:1px solid var(--line)}
+.detail h1{margin:8px 0 12px}
+dl{display:flex;flex-wrap:wrap;gap:4px 22px;margin:0 0 18px;color:var(--ink-2);font-size:.875rem;font-variant-numeric:tabular-nums}
+dl div{display:flex;gap:7px}
+dd{margin:0;color:var(--ink)}
+.body{white-space:pre-line;max-width:62ch;font-size:1rem;line-height:1.75}
+label{display:block;font-weight:600;margin-bottom:7px}
+textarea,input{width:100%;border:1px solid #aab8b1;border-radius:8px;padding:11px 13px;background:#fff}
+textarea{min-height:150px;resize:vertical;line-height:1.7}
+textarea:focus,input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:var(--accent)}
+.actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.msg{color:var(--ink-2);font-size:.875rem;min-height:1.6em;margin-top:8px}
+.msg.err{color:var(--err);font-weight:600}
+.msg.ok{color:var(--accent-d);font-weight:600}
+
+.login{max-width:400px;margin:36px auto 0}
+.login form{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:26px 28px;margin-top:18px}
+.login form>div{margin-bottom:16px}
+.login .btn{width:100%;padding:11px}
+.account{margin-top:16px;color:var(--ink-2);font-size:.875rem}
+.account code{font:600 .875rem/1.6 Consolas,Menlo,monospace;color:var(--ink);background:var(--line-2);padding:1px 6px;border-radius:4px}
+.expired{background:var(--new-t);color:var(--new);border-radius:8px;padding:11px 14px;margin-top:16px;font-weight:600}
+
+.doc{background:var(--paper);border:1px solid var(--line);border-radius:12px;max-width:800px;padding:26px 30px}
+.doc h2:not(:first-child){margin-top:26px}
+.doc ul{margin:8px 0 0;padding-left:20px}
+.doc li{margin:5px 0;max-width:62ch}
+.doc li::marker{color:#8b9a92}
+
+.tool{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:19px 0;border-bottom:1px solid var(--line)}
+.tools{max-width:800px;border-top:1px solid var(--line)}
+.tool p{color:var(--ink-2);margin-top:2px;max-width:54ch}
+
+dialog{border:0;border-radius:14px;padding:26px 28px;max-width:400px;width:calc(100% - 40px);color:var(--ink);box-shadow:0 18px 50px rgb(16 36 28/.28)}
+dialog::backdrop{background:rgb(16 30 24/.45)}
+dialog p{color:var(--ink-2);margin:8px 0 20px}
+dialog .actions{justify-content:flex-end}
+
+@media (max-width:700px){
+  .notice div,header>div,main{padding-left:16px;padding-right:16px}
+  header>div{flex-wrap:wrap;gap:2px 12px;padding-top:9px;padding-bottom:8px}
+  .brand{flex:1}
+  nav{order:3;flex-basis:100%;margin-left:-10px}
+  main{padding-top:20px}
+  table,tbody{display:block}
+  thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+  tbody tr:last-child{border-bottom:0}
+  td{padding:0;border:0}
+  td.title{flex-basis:100%;order:-1;font-size:1rem}
+  td.num,td.date,td.who{font-size:.8125rem;color:var(--ink-2)}
+  .detail section{padding:20px 18px}
+  .doc{padding:20px}
+  .tool{flex-direction:column;align-items:flex-start;gap:11px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="notice"><div><span>책 실습용 사이트입니다. 실제 쇼핑몰과 고객이 아닙니다.</span><a href="#/tools">연습 도구</a></div></div>
+<header id="header"></header>
+<main id="main" tabindex="-1"></main>
+<noscript><p style="padding:24px">이 사이트를 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<script>
+'use strict';
+const KEY = 'practice-shop-v1';
+const ACCOUNT = { id: 'practice', pw: 'practice1234' };
+const LABEL = { new: '새 문의', draft: '임시 저장', done: '답변 완료' };
+
+const BASE = [
+  { id: 1038, date: '2026-12-26 10:21', who: '한*솔', title: '당첨자 발표는 언제 하나요?', body: '감사 이벤트에 응모했는데 발표가 언제인지 궁금합니다.', status: 'done', reply: '안녕하세요, 고객님. 당첨자는 12월 24일(목)에 이벤트 페이지에서 발표했습니다. 당첨되신 분께는 문자로도 안내해 드렸습니다.' },
+  { id: 1039, date: '2026-12-26 14:05', who: '오*민', title: '기프티콘은 언제 오나요?', body: '2등에 당첨됐다는 문자를 받았어요. 커피 기프티콘은 언제 받을 수 있나요?', status: 'done', reply: '안녕하세요, 고객님. 당첨을 축하드립니다. 기프티콘은 12월 28일(월)까지 문자로 보내 드립니다.' },
+  { id: 1040, date: '2026-12-27 16:40', who: '윤*호', title: '배송이 너무 늦어요', body: '22일에 주문한 수건 세트가 아직 출발도 안 했네요. 확인 부탁드립니다.', status: 'done', reply: '안녕하세요, 고객님. 기다리시게 해 죄송합니다. 배송팀에 전달했으며 확인되는 대로 연락드리겠습니다.' },
+  { id: 1041, date: '2026-12-29 08:52', who: '최*아', title: '기프티콘 문자가 안 왔어요', body: '2등 당첨 문자를 받았고 28일까지 보내 준다고 들었어요.\n오늘이 29일인데 아직 안 왔습니다. 스팸함에도 없어요.', status: 'new' },
+  { id: 1042, date: '2026-12-29 09:17', who: '정*우', title: '할인 쿠폰 기간 연장되나요?', body: '이벤트로 받은 10% 쿠폰이 31일까지던데요.\n월급날이 지나고 쓰고 싶은데 1월 초까지 늘려 주실 수 있나요?', status: 'new' },
+  { id: 1043, date: '2026-12-29 09:40', who: '김*라', title: '머그컵이 깨져서 왔어요', body: '어제 받은 머그컵 2개 중 하나가 손잡이가 깨져 있었습니다.\n내일 선물하려고 산 거라 빨리 답변 주세요.', status: 'new' },
+  { id: 1044, date: '2026-12-29 10:08', who: '박*준', title: '상품권을 다른 경품으로 바꾸고 싶어요', body: '1등에 당첨됐습니다! 그런데 백화점에 갈 일이 없어서요.\n상품권 대신 현금이나 적립금으로 받을 수 있을까요?', status: 'new' },
+  { id: 1045, date: '2026-12-29 10:31', who: '이*연', title: '당첨자는 어디에서 보나요?', body: '문자를 못 받았는데 떨어진 건지 궁금해요. 당첨자 명단은 어디에 있나요?', status: 'new' },
+  { id: 1046, date: '2026-12-29 11:02', who: '서*진', title: '휴대폰 번호가 바뀌었어요', body: '1등 당첨자인데 이벤트에 응모한 뒤에 번호를 바꿨습니다.\n상품권이 예전 번호로 가면 다른 사람이 쓸까 봐 걱정돼요. 새 번호로 다시 보내 주세요.', status: 'new' }
+];
+const EXTRA = [
+  { id: 1047, date: '2026-12-30 09:05', who: '강*희', title: '이벤트 알림을 그만 받고 싶어요', body: '앱 알림이 자꾸 옵니다. 이벤트 알림만 끄는 방법을 알려 주세요.', status: 'new' },
+  { id: 1048, date: '2026-12-30 09:26', who: '문*석', title: '쿠폰을 언제까지 쓸 수 있나요?', body: '감사 이벤트로 받은 10% 할인 쿠폰은 며칠까지 쓸 수 있나요?', status: 'new' },
+  { id: 1049, date: '2026-12-30 10:13', who: '임*주', title: '다른 색 수건이 왔어요', body: '회색 수건을 주문했는데 베이지색이 왔습니다. 교환해 주세요.', status: 'new' }
+];
+
+const fresh = () => ({ loggedIn: false, expired: false, added: 0, edits: {} });
+let memory = fresh(), saveFailed = false;
+function load() {
+  try { return Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY)) || {}); }
+  catch { return memory; }
+}
+function save(s) {
+  memory = s;
+  try { localStorage.setItem(KEY, JSON.stringify(s)); saveFailed = false; }
+  catch { saveFailed = true; }
+}
+const items = s => BASE.concat(EXTRA.slice(0, s.added)).map(q => ({ ...q, ...(s.edits[q.id] || {}) })).sort((a, b) => b.id - a.id);
+
+/* 문자열은 모두 textContent로 넣는다. */
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else if (k === 'class') n.className = v;
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...kids.flat().filter(k => k != null));
+  return n;
+}
+const $main = document.getElementById('main'), $header = document.getElementById('header');
+const badge = st => el('span', { class: 'st ' + st }, LABEL[st]);
+let filter = 'all', dirty = false, afterLogin = '#/inquiries';
+
+function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
+
+function render() {
+  dirty = false;
+  const s = load(), path = location.hash.slice(2) || 'inquiries';
+  const open = path === 'tools';
+  if (!s.loggedIn && !open && path !== 'login') { afterLogin = '#/' + path; history.replaceState(null, '', '#/login'); return render(); }
+  if (s.loggedIn && path === 'login') { history.replaceState(null, '', '#/inquiries'); return render(); }
+
+  const m = path.match(/^inquiries\/(\d+)$/);
+  const link = (href, text, on) => el('a', { href, 'aria-current': on ? 'page' : null }, text);
+  $header.replaceChildren(el('div', {},
+    el('a', { class: 'brand', href: '#/inquiries' }, '연습상점 관리자'),
+    s.loggedIn ? el('nav', { 'aria-label': '주 메뉴' }, link('#/inquiries', '고객 문의', path.startsWith('inquiries')), link('#/guide', '답변 기준', path === 'guide')) : null,
+    s.loggedIn ? el('button', { class: 'btn text', type: 'button', onclick: () => { const t = load(); t.loggedIn = false; t.expired = false; save(t); afterLogin = '#/inquiries'; go('#/login'); } }, '로그아웃') : null));
+
+  const view = open ? tools(s) : path === 'login' ? login(s) : path === 'guide' ? guide() : m ? detail(s, +m[1]) : list(s);
+  $main.replaceChildren(...[].concat(view));
+  document.title = ($main.querySelector('h1')?.textContent || '') + ' | 연습상점 관리자';
+}
+
+function login(s) {
+  const msg = el('p', { class: 'msg err', role: 'alert' });
+  const id = el('input', { id: 'uid', name: 'username', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });
+  const pw = el('input', { id: 'upw', name: 'password', type: 'password', autocomplete: 'current-password', required: true });
+  return el('div', { class: 'login' },
+    el('h1', {}, '관리자 로그인'),
+    s.expired ? el('p', { class: 'expired', role: 'status' }, '로그인이 풀렸습니다. 다시 로그인해 주세요.') : null,
+    el('form', { novalidate: true, onsubmit: e => {
+      e.preventDefault();
+      if (!id.value.trim() || !pw.value) { msg.textContent = '아이디와 비밀번호를 모두 입력해 주세요.'; (id.value.trim() ? pw : id).focus(); return; }
+      if (id.value.trim() !== ACCOUNT.id || pw.value !== ACCOUNT.pw) { msg.textContent = '아이디나 비밀번호가 맞지 않습니다. 아래 연습용 계정을 확인해 주세요.'; pw.focus(); return; }
+      const t = load(); t.loggedIn = true; t.expired = false; save(t); go(afterLogin);
+    } },
+      el('div', {}, el('label', { for: 'uid' }, '아이디'), id),
+      el('div', {}, el('label', { for: 'upw' }, '비밀번호'), pw),
+      el('button', { class: 'btn main', type: 'submit' }, '로그인'), msg),
+    el('p', { class: 'account' }, '연습용 계정: 아이디 ', el('code', {}, ACCOUNT.id), ' 비밀번호 ', el('code', {}, ACCOUNT.pw)));
+}
+
+function list(s) {
+  const all = items(s), count = k => k === 'all' ? all.length : all.filter(q => q.status === k).length;
+  const rows = all.filter(q => filter === 'all' || q.status === filter);
+  const chips = [['all', '전체'], ...Object.entries(LABEL)].map(([k, t]) =>
+    el('button', { type: 'button', 'aria-pressed': String(filter === k), 'data-k': k, onclick: () => { filter = k; render(); $main.querySelector(`[data-k=${k}]`).focus(); } }, `${t} ${count(k)}`));
+  return [
+    el('div', { class: 'top' },
+      el('div', {}, el('h1', {}, '고객 문의'), el('p', { class: 'sub' }, count('new') ? `답변을 기다리는 새 문의가 ${count('new')}건 있습니다.` : '새 문의가 없습니다.')),
+      el('div', { class: 'filters', role: 'group', 'aria-label': '상태로 골라 보기' }, chips)),
+    rows.length ? el('table', {},
+      el('thead', {}, el('tr', {}, ['번호', '상태', '제목', '고객', '접수 일시'].map(t => el('th', { scope: 'col' }, t)))),
+      el('tbody', {}, rows.map(q => el('tr', { class: q.status === 'new' ? 'is-new' : null },
+        el('td', { class: 'num' }, String(q.id)), el('td', {}, badge(q.status)),
+        el('td', { class: 'title' }, el('a', { href: '#/inquiries/' + q.id }, q.title)),
+        el('td', { class: 'who' }, q.who), el('td', { class: 'date' }, q.date)))))
+      : el('div', { class: 'empty' }, el('strong', {}, `‘${LABEL[filter]}’ 상태인 문의가 없습니다.`), '위에서 [전체]를 누르면 모든 문의를 볼 수 있습니다.')
+  ];
+}
+
+function detail(s, id) {
+  const back = el('a', { class: 'back', href: '#/inquiries' }, '문의 목록으로');
+  const q = items(s).find(x => x.id === id);
+  if (!q) return [back, el('div', { class: 'empty' }, el('strong', {}, `${id}번 문의를 찾을 수 없습니다.`), '문의 목록에서 다시 골라 주세요.')];
+
+  const head = el('section', {}, badge(q.status), el('h1', {}, q.title),
+    el('dl', {}, [['번호', String(q.id)], ['고객', q.who], ['접수', q.date]].map(([a, b]) => el('div', {}, el('dt', {}, a), el('dd', {}, b)))),
+    el('p', { class: 'body' }, q.body));
+  if (q.status === 'done') return [back, el('article', { class: 'detail' }, head, el('section', {}, el('h2', {}, '등록한 답변'), el('p', { class: 'body' }, q.reply)))];
+
+  const msg = el('p', { class: 'msg', role: 'status' }, q.status === 'draft' ? '임시 저장된 답변입니다. 고객에게는 아직 보이지 않습니다.' : '');
+  const say = (t, c) => { msg.textContent = t; msg.className = 'msg ' + (c || ''); };
+  const box = el('textarea', { id: 'reply', placeholder: '고객에게 보낼 답변을 적어 주세요.', oninput: () => { dirty = true; say('저장하지 않은 내용이 있습니다.'); } });
+  box.value = q.reply || '';
+  const store = status => {
+    const t = load(); t.edits[id] = { status, reply: box.value.trim() }; save(t); dirty = false;
+  };
+  const filled = () => { if (box.value.trim()) return true; say('답변을 먼저 입력해 주세요.', 'err'); box.focus(); return false; };
+  const dlg = el('dialog', { 'aria-labelledby': 'dt' },
+    el('h2', { id: 'dt' }, '답변을 등록할까요?'),
+    el('p', {}, '등록하면 고객에게 바로 공개되고 고칠 수 없습니다.'),
+    el('div', { class: 'actions' },
+      el('button', { class: 'btn', type: 'button', onclick: () => dlg.close() }, '취소'),
+      el('button', { class: 'btn main', type: 'button', onclick: () => { store('done'); dlg.close(); render(); $main.focus(); } }, '등록하기')));
+  return [back, el('article', { class: 'detail' }, head,
+    el('section', {}, el('label', { for: 'reply' }, '답변'), box,
+      el('div', { class: 'actions' },
+        el('button', { class: 'btn', type: 'button', onclick: () => {
+          if (!filled()) return;
+          store('draft');
+          head.querySelector('.st').replaceWith(badge('draft'));
+          if (saveFailed) say('이 브라우저에서는 저장할 수 없습니다. 시크릿 창이라면 일반 창에서 열어 주세요.', 'err');
+          else say('임시 저장했습니다. 고객에게는 아직 보이지 않습니다.', 'ok');
+        } }, '임시 저장'),
+        el('button', { class: 'btn main', type: 'button', onclick: () => filled() && dlg.showModal() }, '답변 등록')), msg)), dlg];
+}
+
+function guide() {
+  const ul = a => el('ul', {}, a.map(t => el('li', {}, t)));
+  return [el('div', { class: 'top' }, el('div', {}, el('h1', {}, '답변 기준'), el('p', { class: 'sub' }, '12월 고객 감사 이벤트, 담당 김팀장'))),
+    el('div', { class: 'doc' },
+      el('h2', {}, '답변 쓰는 방법'), ul(['존댓말로 3문장 이내로 씁니다.', '아래 기준에 없는 내용은 약속하지 않습니다. 담당자가 확인한 뒤 다시 안내하겠다고 씁니다.']),
+      el('h2', {}, '당첨과 경품'), ul(['당첨자는 12월 24일(목) 이벤트 페이지에서 발표했고, 당첨된 분께는 문자를 따로 보냈습니다.', '1등 5명은 백화점 상품권 10만 원, 2등 100명은 커피 기프티콘입니다.', '상품권과 기프티콘은 12월 28일(월)까지 문자로 보냅니다.', '경품은 다른 상품이나 현금, 적립금으로 바꿀 수 없습니다.']),
+      el('h2', {}, '할인 쿠폰'), ul(['참여자 모두에게 준 10% 할인 쿠폰은 12월 31일(목)까지 쓸 수 있습니다.']),
+      el('h2', {}, '배송과 상품'), ul(['배송이 늦거나 상품에 문제가 있으면 배송팀에 전달하고, 확인되는 대로 연락드린다고 안내합니다.']))];
+}
+
+function tools(s) {
+  const left = EXTRA.length - s.added;
+  const msg = el('p', { class: 'msg ok', role: 'status' });
+  const tool = (title, desc, label, fn, off) => el('div', { class: 'tool' }, el('div', {}, el('h2', {}, title), el('p', {}, desc)), el('button', { class: 'btn', type: 'button', disabled: off, onclick: fn }, label));
+  const apply = (fn, text) => { const t = load(); const n = fn(t) || t; save(n); render(); $main.querySelector('.msg').textContent = text; };
+  return [
+    el('a', { class: 'back', href: '#/inquiries' }, '고객 문의로'),
+    el('div', { class: 'top' }, el('div', {}, el('h1', {}, '연습 도구'), el('p', { class: 'sub' }, '실습에 필요한 상황을 직접 만드는 곳입니다. 입력한 내용은 지금 쓰는 브라우저에만 저장됩니다.'))),
+    el('div', { class: 'tools' },
+      tool('새 문의 받기', left ? `새 문의가 한 건씩 들어옵니다. ${left}건 더 받을 수 있습니다.` : '새 문의를 모두 받았습니다. 처음으로 되돌리면 다시 받을 수 있습니다.', '새 문의 추가', () => apply(t => { t.added = Math.min(t.added + 1, EXTRA.length); }, '새 문의 1건이 들어왔습니다.'), !left),
+      tool('로그인 풀린 상황 만들기', s.loggedIn ? '시간이 지나 로그인이 풀린 것처럼 만듭니다.' : '지금은 로그인되어 있지 않습니다.', '로그인 풀기', () => apply(t => { t.loggedIn = false; t.expired = true; }, '로그인이 풀렸습니다.'), !s.loggedIn),
+      tool('처음부터 다시 하기', '저장한 답변과 추가한 문의를 지우고 로그아웃합니다.', '처음으로 되돌리기', () => apply(() => fresh(), '처음 상태로 되돌렸습니다.'))),
+    msg];
+}
+
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); $main.focus({ preventScroll: true }); });
+addEventListener('storage', e => { if ((e.key === KEY || e.key === null) && !dirty) render(); });
+addEventListener('beforeunload', e => { if (dirty) e.preventDefault(); });
+render();
+</script>
+</body>
+</html>
